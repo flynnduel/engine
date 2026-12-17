@@ -39,7 +39,7 @@ nav svg{display:block;margin:0 auto 3px;width:22px;height:22px}
 .set.done{background:var(--acs)}
 .idx{font-size:14px;font-weight:600;color:var(--mu);text-align:center}
 .set.done .idx{color:var(--act)}
-.set .pill{justify-self:start}
+.set .pill{justify-self:start;background:transparent}.set .pill .pb{color:var(--mu)}.wi{padding:10px}
 .pv{min-width:76px;text-align:center;font-size:22px}
 .pv small{font-size:13px;color:var(--mu);font-weight:500;letter-spacing:0}
 .chk{width:52px;height:52px;border-radius:999px;border:2px solid var(--ln);background:transparent;display:grid;place-items:center;color:var(--mu)}
@@ -176,7 +176,7 @@ function sessHtml(i){
  if(cur&&summ)h+=`<section class="card" style="border:2px solid var(--ac)"><p class="mu">Last session saved</p>${summ.map(t=>`<p style="margin:4px 0">${t}</p>`).join('')}<button class="ghost" data-a="dsum" style="margin-top:8px">Got it</button></section>`;
  if(cur&&st.i>=1&&Date.now()-(st.lastBk||0)>7*864e5)h+=`<section class="card"><p class="mu">Your log only lives on this phone</p><p style="margin:4px 0 10px;font-weight:600">Back it up so you never lose it</p><button class="go alt" style="margin:0" data-a="bk">Copy backup</button><p class="mu" id="bkm" aria-live="polite"></p></section>`;
  if(cur&&st.ck&&st.ckSeen!==st.ck)h+=`<section class="card" style="border:2px solid var(--ac)">${ckHtml()}<button class="ghost" data-a="ckok" style="margin-top:10px">Got it</button></section>`;
- if(cur&&!(st.body[today()]||{}).wt)h+=`<section class="card"><p class="mu">Morning weigh-in</p><div class="g2" style="margin-top:6px"><input id="bw" inputmode="decimal" placeholder="Weight (lb)" aria-label="Weight"><button class="go alt" style="margin:0;min-height:48px" data-a="sbw">Save</button></div></section>`;
+ if(cur&&!(st.body[today()]||{}).wt)h+=`<section class="card wi"><div class="g2"><input id="bw" inputmode="decimal" placeholder="Morning weight, lb" aria-label="Morning weight in pounds"><button class="go alt" style="margin:0;min-height:48px" data-a="sbw">Save</button></div></section>`;
  (S.ex||[]).forEach(x=>{
   const n=nSets(x,w),wt=wOf(i,x),r=rtOf(x),bw=wt==='BW',stl=(st.stall[x.k]||0)>=3;
   const all=Array.from({length:n},(_,s)=>setV(i,x,s));
