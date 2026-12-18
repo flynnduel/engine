@@ -89,6 +89,7 @@ ul{padding-left:20px;margin:6px 0}li{margin:6px 0}
 .fx i{position:absolute;width:8px;height:8px;border-radius:2px;background:var(--c);left:var(--x);top:var(--y);animation:burst var(--t,.7s) var(--ez) forwards}
 @keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
 .go:active,.chk:active,.pb:active,.sess:active{transform:scale(.96)}
+.flash{position:fixed;inset:0;z-index:30;pointer-events:none;background:var(--sc);opacity:0;animation:flash 1.6s var(--ez)}@keyframes flash{12%,45%,78%{opacity:.75}28%,62%,100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <main id="app"><div class="top"><p>Loading</p><h1 class="n">Cut tracker</h1></div></main>
@@ -264,7 +265,7 @@ function setHtml(){
  return h}
 
 const A=document.getElementById('app');
-function render(){{const c=SLV[ORD[(tab=='today'?(view??st.i):st.i)%6]]||SLV.UP,r=document.documentElement.style;r.setProperty('--sc',c[0]);r.setProperty('--sci',c[1]);document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=c[0])}
+function render(){setTimeout(keepAwake,0);{const c=SLV[ORD[(tab=='today'?(view??st.i):st.i)%6]]||SLV.UP,r=document.documentElement.style;r.setProperty('--sc',c[0]);r.setProperty('--sci',c[1]);document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=c[0])}
 document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab==tab));
  if(tab=='today')A.innerHTML=needLogin()?loginHtml():st.i>=N&&view==null?'<div class="top"><h1 class="n">Plan complete</h1></div><p class="mu">12 weeks done. Check the Body tab.</p>':sessHtml(view??st.i);
  if(tab=='week')A.innerHTML=weekHtml();
@@ -295,7 +296,10 @@ function complete(){const i=st.i,w=wkOf(i),S=SES[ORD[i%6]],L=lg(i);st.rt=st.rt||
  L.date=today();st.i++;view=null;tm.end=0;save();render();scrollTo(0,0);burst(innerWidth/2,innerHeight*.35,st.bigPR?80:48,true);try{navigator.vibrate&&navigator.vibrate([20,40,20])}catch(e){}}
 
 const T=document.getElementById('timer'),TT=document.getElementById('tt');
-function tick(){if(!tm.end){T.classList.remove('on');return}const s=Math.round((tm.end-Date.now())/1000);T.classList.add('on');T.classList.toggle('up',s<=0);const a=Math.abs(s);document.getElementById('tb').style.width=Math.max(0,Math.min(100,s*1000/tm.tot*100))+'%';TT.innerHTML=`${s<0?'+':''}${Math.floor(a/60)}:${String(a%60).padStart(2,'0')}<span>${s<=0?'Go':esc(tm.lab)}</span>`;if(s===0)try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}}
+function tick(){if(!tm.end){T.classList.remove('on');return}const s=Math.round((tm.end-Date.now())/1000);T.classList.add('on');T.classList.toggle('up',s<=0);const a=Math.abs(s);document.getElementById('tb').style.width=Math.max(0,Math.min(100,s*1000/tm.tot*100))+'%';TT.innerHTML=`${s<0?'+':''}${Math.floor(a/60)}:${String(a%60).padStart(2,'0')}<span>${s<=0?'Go':esc(tm.lab)}</span>`;if(s<=0&&!tm.fl){tm.fl=1;flash();try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}}if(s>0)tm.fl=0}
+function flash(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const f=document.createElement('div');f.className='flash';document.body.appendChild(f);setTimeout(()=>f.remove(),1700)}
+let wl=null;function keepAwake(){try{if(tab=='today'&&document.visibilityState=='visible'){if(!wl&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{wl=l;l.addEventListener('release',()=>{wl=null})}).catch(()=>{})}else if(wl){wl.release();wl=null}}catch(e){}}
+addEventListener('visibilitychange',keepAwake);
 setInterval(tick,500);
 T.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tm=='add'){tm.end=Math.max(tm.end,Date.now())+30000;tm.tot=Math.max(tm.tot,tm.end-Date.now())}else tm.end=0;tick()});
 
